@@ -519,9 +519,9 @@ class WordCloud(object):
         words = [word for word in words if not word.isdigit()]
 
         if self.collocations:
-            word_counts = unigrams_and_bigrams(words, self.normalize_plurals)
-        else:
             word_counts, _ = process_tokens(words, self.normalize_plurals)
+        else:
+            word_counts = unigrams_and_bigrams(words, self.normalize_plurals)
 
         return word_counts
 
