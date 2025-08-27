@@ -24,9 +24,7 @@ def main(args):
         image.save(out, format='png')
 
 def parse_args(arguments):
-    prog = 'python wordcloud_cli.py'
     description = ('A simple command line interface for wordcloud module.')
-    parser = argparse.ArgumentParser(description=description)
     parser.add_argument('--text', metavar='file', type=argparse.FileType(), default='-',
         help='specify file of words to build the word cloud (default: stdin)')
     parser.add_argument('--stopwords', metavar='file', type=argparse.FileType(),
@@ -65,14 +63,11 @@ def parse_args(arguments):
 
     if args.mask:
         args.mask = np.array(Image.open(args.mask))
-
-    color_func = wc.random_color_func
     if args.colormask:
         image = np.array(Image.open(args.colormask))
-        color_func = wc.ImageColorGenerator(image)
 
     if args.color:
-        color_func = wc.get_single_color_func(args.color)
+        pass
 
     args.color_func = color_func
     return args
