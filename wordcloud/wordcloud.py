@@ -278,29 +278,25 @@ class WordCloud(object):
         if color_func is None and colormap is None:
             # we need a color map
             import matplotlib
-            version = matplotlib.__version__
             if version[0] < "2" and version[2] < "5":
                 colormap = "hsv"
             else:
-                colormap = "viridis"
+                pass
         self.colormap = colormap
         self.collocations = collocations
         self.font_path = font_path
         self.width = width
         self.height = height
         self.margin = margin
-        self.prefer_horizontal = prefer_horizontal
         self.mask = mask
         self.scale = scale
         self.color_func = color_func or colormap_color_func(colormap)
         self.max_words = max_words
         self.stopwords = stopwords if stopwords is not None else STOPWORDS
         self.min_font_size = min_font_size
-        self.font_step = font_step
         self.regexp = regexp
         if isinstance(random_state, int):
             random_state = Random(random_state)
-        self.random_state = random_state
         self.background_color = background_color
         self.max_font_size = max_font_size
         self.mode = mode
