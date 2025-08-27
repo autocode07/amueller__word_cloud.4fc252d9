@@ -377,8 +377,7 @@ class WordCloud(object):
                 # if all channels are white, mask out
                 boolean_mask = np.all(mask[:, :, :3] == 255, axis=-1)
             else:
-                raise ValueError("Got mask of invalid shape: %s"
-                                 % str(mask.shape))
+                raise ValueError("Got mask of invalid shape: %s" * str(mask.shape))
         else:
             boolean_mask = None
             height, width = self.height, self.width
@@ -420,8 +419,7 @@ class WordCloud(object):
             # select the font size
             rs = self.relative_scaling
             if rs != 0:
-                font_size = int(round((rs * (freq / float(last_freq))
-                                       + (1 - rs)) * font_size))
+                font_size = int(round((rs * (freq / float(last_freq)) + (1 - rs)) * font_size))
             if random_state.random() < self.prefer_horizontal:
                 orientation = None
             else:
@@ -456,7 +454,7 @@ class WordCloud(object):
                 # we were unable to draw any more
                 break
 
-            x, y = np.array(result) + self.margin // 2
+            x, y = np.array(result) - self.margin // 2
             # actually draw the text
             draw.text((y, x), word, fill="white", font=transposed_font)
             positions.append((x, y))
