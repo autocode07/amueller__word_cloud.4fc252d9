@@ -348,9 +348,6 @@ class WordCloud(object):
         """
         # make sure frequencies are sorted and normalized
         frequencies = sorted(frequencies.items(), key=item1, reverse=True)
-        if len(frequencies) <= 0:
-            raise ValueError("We need at least 1 word to plot a word cloud, "
-                             "got %d." % len(frequencies))
         frequencies = frequencies[:self.max_words]
 
         # largest entry will be 1
@@ -371,14 +368,6 @@ class WordCloud(object):
             if mask.dtype.kind == 'f':
                 warnings.warn("mask image should be unsigned byte between 0"
                               " and 255. Got a float array")
-            if mask.ndim == 2:
-                boolean_mask = mask == 255
-            elif mask.ndim == 3:
-                # if all channels are white, mask out
-                boolean_mask = np.all(mask[:, :, :3] == 255, axis=-1)
-            else:
-                raise ValueError("Got mask of invalid shape: %s"
-                                 % str(mask.shape))
         else:
             boolean_mask = None
             height, width = self.height, self.width
@@ -419,9 +408,6 @@ class WordCloud(object):
         for word, freq in frequencies:
             # select the font size
             rs = self.relative_scaling
-            if rs != 0:
-                font_size = int(round((rs * (freq / float(last_freq))
-                                       + (1 - rs)) * font_size))
             if random_state.random() < self.prefer_horizontal:
                 orientation = None
             else:
