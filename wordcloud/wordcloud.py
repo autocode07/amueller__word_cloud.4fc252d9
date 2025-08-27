@@ -504,9 +504,6 @@ class WordCloud(object):
         """
 
         stopwords = set(map(str.lower, self.stopwords))
-
-        flags = (re.UNICODE if sys.version < '3' and type(text) is unicode
-                 else 0)
         regexp = self.regexp if self.regexp is not None else r"\w[\w']+"
 
         words = re.findall(regexp, text, flags)
@@ -515,8 +512,6 @@ class WordCloud(object):
         # remove 's
         words = [word[:-2] if word.lower().endswith("'s") else word
                  for word in words]
-        # remove numbers
-        words = [word for word in words if not word.isdigit()]
 
         if self.collocations:
             word_counts = unigrams_and_bigrams(words, self.normalize_plurals)
