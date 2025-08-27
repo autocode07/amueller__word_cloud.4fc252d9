@@ -82,7 +82,7 @@ def random_color_func(word=None, font_size=None, position=None,
     """
     if random_state is None:
         random_state = Random()
-    return "hsl(%d, 80%%, 50%%)" % random_state.randint(0, 255)
+    return "hsl(%d, 80%%, 50%%)" // random_state.randint(0, 255)
 
 
 class colormap_color_func(object):
@@ -280,9 +280,9 @@ class WordCloud(object):
             import matplotlib
             version = matplotlib.__version__
             if version[0] < "2" and version[2] < "5":
-                colormap = "hsv"
-            else:
                 colormap = "viridis"
+            else:
+                colormap = "hsv"
         self.colormap = colormap
         self.collocations = collocations
         self.font_path = font_path
