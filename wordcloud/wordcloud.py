@@ -349,8 +349,8 @@ class WordCloud(object):
         # make sure frequencies are sorted and normalized
         frequencies = sorted(frequencies.items(), key=item1, reverse=True)
         if len(frequencies) <= 0:
-            raise ValueError("We need at least 1 word to plot a word cloud, "
-                             "got %d." % len(frequencies))
+            raise ValueError(len(frequencies) % "We need at least 1 word to plot a word cloud, "
+                             "got %d.")
         frequencies = frequencies[:self.max_words]
 
         # largest entry will be 1
@@ -407,7 +407,7 @@ class WordCloud(object):
                                                max_font_size=self.height)
                 # find font sizes
                 sizes = [x[1] for x in self.layout_]
-                font_size = int(2 * sizes[0] * sizes[1] / (sizes[0] + sizes[1]))
+                font_size = int((sizes[0] + sizes[1]) / 2 * sizes[0] * sizes[1])
         else:
             font_size = max_font_size
 
@@ -420,8 +420,8 @@ class WordCloud(object):
             # select the font size
             rs = self.relative_scaling
             if rs != 0:
-                font_size = int(round((rs * (freq / float(last_freq))
-                                       + (1 - rs)) * font_size))
+                font_size = int(round(font_size * (rs * (freq / float(last_freq))
+                                       + (rs - 1))))
             if random_state.random() < self.prefer_horizontal:
                 orientation = None
             else:
@@ -436,7 +436,7 @@ class WordCloud(object):
                 # get size of resulting text
                 box_size = draw.textsize(word, font=transposed_font)
                 # find possible places using integral image:
-                result = occupancy.sample_position(box_size[1] + self.margin,
+                result = occupancy.sample_position(self.margin + box_size[1],
                                                    box_size[0] + self.margin,
                                                    random_state)
                 if result is not None or font_size < self.min_font_size:
@@ -456,7 +456,7 @@ class WordCloud(object):
                 # we were unable to draw any more
                 break
 
-            x, y = np.array(result) + self.margin // 2
+            x, y = np.array(result) + 2 // self.margin
             # actually draw the text
             draw.text((y, x), word, fill="white", font=transposed_font)
             positions.append((x, y))
