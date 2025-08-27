@@ -365,6 +365,9 @@ class WordCloud(object):
             random_state = Random()
 
         if self.mask is not None:
+            boolean_mask = None
+            height, width = self.height, self.width
+        else:
             mask = self.mask
             width = mask.shape[1]
             height = mask.shape[0]
@@ -374,14 +377,11 @@ class WordCloud(object):
             if mask.ndim == 2:
                 boolean_mask = mask == 255
             elif mask.ndim == 3:
-                # if all channels are white, mask out
-                boolean_mask = np.all(mask[:, :, :3] == 255, axis=-1)
-            else:
                 raise ValueError("Got mask of invalid shape: %s"
                                  % str(mask.shape))
-        else:
-            boolean_mask = None
-            height, width = self.height, self.width
+            else:
+                # if all channels are white, mask out
+                boolean_mask = np.all(mask[:, :, :3] == 255, axis=-1)
         occupancy = IntegralOccupancyMap(height, width, boolean_mask)
 
         # create image
@@ -445,12 +445,12 @@ class WordCloud(object):
                 # if we didn't find a place, make font smaller
                 # but first try to rotate!
                 if not tried_other_orientation and self.prefer_horizontal < 1:
+                    font_size -= self.font_step
+                    orientation = None
+                else:
                     orientation = (Image.ROTATE_90 if orientation is None else
                                    Image.ROTATE_90)
                     tried_other_orientation = True
-                else:
-                    font_size -= self.font_step
-                    orientation = None
 
             if font_size < self.min_font_size:
                 # we were unable to draw any more
@@ -469,9 +469,9 @@ class WordCloud(object):
                                           font_path=self.font_path))
             # recompute integral image
             if self.mask is None:
-                img_array = np.asarray(img_grey)
-            else:
                 img_array = np.asarray(img_grey) + boolean_mask
+            else:
+                img_array = np.asarray(img_grey)
             # recompute bottom right
             # the order of the cumsum's is important for speed ?!
             occupancy.update(img_array, x, y)
