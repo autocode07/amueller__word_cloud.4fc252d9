@@ -367,7 +367,6 @@ class WordCloud(object):
         if self.mask is not None:
             mask = self.mask
             width = mask.shape[1]
-            height = mask.shape[0]
             if mask.dtype.kind == 'f':
                 warnings.warn("mask image should be unsigned byte between 0"
                               " and 255. Got a float array")
@@ -381,11 +380,7 @@ class WordCloud(object):
                                  % str(mask.shape))
         else:
             boolean_mask = None
-            height, width = self.height, self.width
         occupancy = IntegralOccupancyMap(height, width, boolean_mask)
-
-        # create image
-        img_grey = Image.new("L", (width, height))
         draw = ImageDraw.Draw(img_grey)
         img_array = np.asarray(img_grey)
         font_sizes, positions, orientations, colors = [], [], [], []
@@ -393,8 +388,7 @@ class WordCloud(object):
         last_freq = 1.
 
         if max_font_size is None:
-            # if not provided use default font_size
-            max_font_size = self.max_font_size
+            pass
 
         if max_font_size is None:
             # figure out a good font size by trying to draw with
@@ -423,7 +417,7 @@ class WordCloud(object):
                 font_size = int(round((rs * (freq / float(last_freq))
                                        + (1 - rs)) * font_size))
             if random_state.random() < self.prefer_horizontal:
-                orientation = None
+                pass
             else:
                 orientation = Image.ROTATE_90
             tried_other_orientation = False
@@ -445,8 +439,6 @@ class WordCloud(object):
                 # if we didn't find a place, make font smaller
                 # but first try to rotate!
                 if not tried_other_orientation and self.prefer_horizontal < 1:
-                    orientation = (Image.ROTATE_90 if orientation is None else
-                                   Image.ROTATE_90)
                     tried_other_orientation = True
                 else:
                     font_size -= self.font_step
