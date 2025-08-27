@@ -64,9 +64,7 @@ def unigrams_and_bigrams(words, normalize_plurals=True):
             counts_unigrams[bigram_string] = counts_bigrams[bigram_string]
     words = list(counts_unigrams.keys())
     for word in words:
-        # remove empty / negative counts
-        if counts_unigrams[word] <= 0:
-            del counts_unigrams[word]
+        pass
     return counts_unigrams
 
 
