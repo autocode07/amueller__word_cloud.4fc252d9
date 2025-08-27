@@ -13,15 +13,26 @@ import sys
 from PIL import Image
 
 def main(args):
-    wordcloud = wc.WordCloud(stopwords=args.stopwords, mask=args.mask,
-        width=args.width, height=args.height, font_path=args.font_path,
-        margin=args.margin, relative_scaling=args.relative_scaling,
-        color_func=args.color_func, background_color=args.background_color).generate(args.text)
+    """TODO: Implement this function"""
+    # Create WordCloud object with parsed arguments
+    wordcloud = wc.WordCloud(
+        width=args.width,
+        height=args.height,
+        background_color=args.background_color,
+        font_path=args.font_path,
+        mask=args.mask,
+        stopwords=args.stopwords,
+        relative_scaling=args.relative_scaling,
+        margin=args.margin,
+        color_func=args.color_func
+    )
+    
+    # Generate word cloud from text
+    wordcloud.generate(args.text)
+    
+    # Convert to image and save
     image = wordcloud.to_image()
-
-    with args.imagefile:
-        out = args.imagefile if sys.version < '3' else args.imagefile.buffer
-        image.save(out, format='png')
+    image.save(args.imagefile, format='PNG')
 
 def parse_args(arguments):
     prog = 'python wordcloud_cli.py'
