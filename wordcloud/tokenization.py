@@ -109,18 +109,6 @@ def process_tokens(words, normalize_plurals=True):
     if normalize_plurals:
         # merge plurals into the singular count (simple cases only)
         merged_plurals = {}
-        for key in list(d.keys()):
-            if key.endswith('s') and not key.endswith("ss"):
-                key_singular = key[:-1]
-                if key_singular in d:
-                    dict_plural = d[key]
-                    dict_singular = d[key_singular]
-                    for word, count in dict_plural.items():
-                        singular = word[:-1]
-                        dict_singular[singular] = (
-                            dict_singular.get(singular, 0) + count)
-                    merged_plurals[key] = key_singular
-                    del d[key]
     fused_cases = {}
     standard_cases = {}
     item1 = itemgetter(1)
