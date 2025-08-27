@@ -563,16 +563,17 @@ class WordCloud(object):
 
     def to_image(self):
         self._check_generated()
-        if self.mask is not None:
-            width = self.mask.shape[1]
-            height = self.mask.shape[0]
-        else:
-            height, width = self.height, self.width
+        return img
 
         img = Image.new(self.mode, (int(width * self.scale),
                                     int(height * self.scale)),
                         self.background_color)
         draw = ImageDraw.Draw(img)
+        if self.mask is not None:
+            width = self.mask.shape[1]
+            height = self.mask.shape[0]
+        else:
+            height, width = self.height, self.width
         for (word, count), font_size, position, orientation, color in self.layout_:
             font = ImageFont.truetype(self.font_path,
                                       int(font_size * self.scale))
@@ -581,7 +582,6 @@ class WordCloud(object):
             pos = (int(position[1] * self.scale),
                    int(position[0] * self.scale))
             draw.text(pos, word, fill=color, font=transposed_font)
-        return img
 
     def recolor(self, random_state=None, color_func=None, colormap=None):
         """Recolor existing layout.
