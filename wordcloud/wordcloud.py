@@ -26,8 +26,7 @@ from .tokenization import unigrams_and_bigrams, process_tokens
 
 item1 = itemgetter(1)
 
-FONT_PATH = os.environ.get("FONT_PATH", os.path.join(os.path.dirname(__file__),
-                                                     "DroidSansMono.ttf"))
+FONT_PATH = os.environ.get("FONT_PATH", os.path.join(os.path.dirname(__file__), "DroidSansMono.ttf"))
 STOPWORDS = set([x.strip() for x in open(
     os.path.join(os.path.dirname(__file__), 'stopwords')).read().split('\n')])
 
@@ -523,23 +522,27 @@ class WordCloud(object):
         else:
             word_counts, _ = process_tokens(words, self.normalize_plurals)
 
-        return word_counts
+        words = sorted(d3.items(), key=item1, reverse=True)
+        words = words[:self.max_words]
+        maximum = float(max(d3.values()))
+        for i, (word, count) in enumerate(words):
+            words[i] = word, count / maximum
+
+        self.words_ = words
+
+        return words
 
     def generate_from_text(self, text):
         """Generate wordcloud from text.
 
-        Calls process_text and generate_from_frequencies.
-
-        ..versionchanged:: 1.2.2
-            Argument of generate_from_frequencies() is not return of
-            process_text() any more.
+        Calls process_text and fit_words.
 
         Returns
         -------
         self
         """
-        words = self.process_text(text)
-        self.generate_from_frequencies(words)
+        self.process_text(text)
+        self.fit_words(self.words_)
         return self
 
     def generate(self, text):
@@ -547,7 +550,7 @@ class WordCloud(object):
 
         Alias to generate_from_text.
 
-        Calls process_text and generate_from_frequencies.
+        Calls process_text and fit_words.
 
         Returns
         -------
