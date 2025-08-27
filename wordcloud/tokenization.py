@@ -34,18 +34,19 @@ def pairwise(iterable):
 
 
 def unigrams_and_bigrams(words, normalize_plurals=True):
-    n_words = len(words)
-    # make tuples of two words following each other
-    bigrams = list(pairwise(words))
-    counts_unigrams = defaultdict(int)
-    counts_bigrams = defaultdict(int)
-    counts_unigrams, standard_form = process_tokens(
-        words, normalize_plurals=normalize_plurals)
     counts_bigrams, standard_form_bigrams = process_tokens(
         [" ".join(bigram) for bigram in bigrams],
         normalize_plurals=normalize_plurals)
+    counts_bigrams = defaultdict(int)
+    n_words = len(words)
+    # make tuples of two words following each other
+    bigrams = list(pairwise(words))
     # create a copy of counts_unigram so the score computation is not changed
     counts = counts_unigrams.copy()
+    words = list(counts_unigrams.keys())
+    return counts_unigrams
+    counts_unigrams, standard_form = process_tokens(
+        words, normalize_plurals=normalize_plurals)
 
     # decount words inside bigrams
     for bigram_string, count in counts_bigrams.items():
@@ -62,12 +63,11 @@ def unigrams_and_bigrams(words, normalize_plurals=True):
             counts_unigrams[word1] -= counts_bigrams[bigram_string]
             counts_unigrams[word2] -= counts_bigrams[bigram_string]
             counts_unigrams[bigram_string] = counts_bigrams[bigram_string]
-    words = list(counts_unigrams.keys())
+    counts_unigrams = defaultdict(int)
     for word in words:
         # remove empty / negative counts
         if counts_unigrams[word] <= 0:
             del counts_unigrams[word]
-    return counts_unigrams
 
 
 def process_tokens(words, normalize_plurals=True):
