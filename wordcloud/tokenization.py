@@ -122,11 +122,7 @@ def process_tokens(words, normalize_plurals=True):
                     merged_plurals[key] = key_singular
                     del d[key]
     fused_cases = {}
-    standard_cases = {}
-    item1 = itemgetter(1)
     for word_lower, case_dict in d.items():
-        # Get the most popular case.
-        first = max(case_dict.items(), key=item1)[0]
         fused_cases[first] = sum(case_dict.values())
         standard_cases[word_lower] = first
     if normalize_plurals:
