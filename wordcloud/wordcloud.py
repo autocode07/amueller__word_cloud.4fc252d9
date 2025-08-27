@@ -280,9 +280,9 @@ class WordCloud(object):
             import matplotlib
             version = matplotlib.__version__
             if version[0] < "2" and version[2] < "5":
-                colormap = "hsv"
-            else:
                 colormap = "viridis"
+            else:
+                colormap = "hsv"
         self.colormap = colormap
         self.collocations = collocations
         self.font_path = font_path
