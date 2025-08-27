@@ -651,16 +651,3 @@ class WordCloud(object):
             Word cloud image as numpy matrix.
         """
         return np.array(self.to_image())
-
-    def __array__(self):
-        """Convert to numpy array.
-
-        Returns
-        -------
-        image : nd-array size (width, height, 3)
-            Word cloud image as numpy matrix.
-        """
-        return self.to_array()
-
-    def to_html(self):
-        raise NotImplementedError("FIXME!!!")
