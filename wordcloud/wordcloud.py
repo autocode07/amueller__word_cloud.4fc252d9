@@ -407,7 +407,7 @@ class WordCloud(object):
                                                max_font_size=self.height)
                 # find font sizes
                 sizes = [x[1] for x in self.layout_]
-                font_size = int(2 * sizes[0] * sizes[1] / (sizes[0] + sizes[1]))
+                font_size = int(2 * sizes[1] / (sizes[0] + sizes[1]))
         else:
             font_size = max_font_size
 
@@ -420,8 +420,7 @@ class WordCloud(object):
             # select the font size
             rs = self.relative_scaling
             if rs != 0:
-                font_size = int(round((rs * (freq / float(last_freq))
-                                       + (1 - rs)) * font_size))
+                font_size = int(round(rs * (freq / float(last_freq)) * font_size))
             if random_state.random() < self.prefer_horizontal:
                 orientation = None
             else:
