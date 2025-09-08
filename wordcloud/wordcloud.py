@@ -163,6 +163,9 @@ class WordCloud(object):
     height : int (default=200)
         Height of the canvas.
 
+    ranks_only : boolean (default=False)
+        Only use the rank of the words, not the actual counts.
+
     prefer_horizontal : float (default=0.90)
         The ratio of times to try horizontal fitting as opposed to vertical.
         If prefer_horizontal < 1, the algorithm will try rotating the word
@@ -203,50 +206,13 @@ class WordCloud(object):
         Maximum font size for the largest word. If None, height of the image is
         used.
 
-    mode : string (default="RGB")
+    mode: string (default="RGB")
         Transparent background will be generated when mode is "RGBA" and
         background_color is None.
 
-    relative_scaling : float (default=.5)
-        Importance of relative word frequencies for font-size.  With
-        relative_scaling=0, only word-ranks are considered.  With
-        relative_scaling=1, a word that is twice as frequent will have twice
-        the size.  If you want to consider the word frequencies and not only
-        their rank, relative_scaling around .5 often looks good.
-
-        .. versionchanged: 2.0
-            Default is now 0.5.
-
-    color_func : callable, default=None
-        Callable with parameters word, font_size, position, orientation,
-        font_path, random_state that returns a PIL color for each word.
-        Overwrites "colormap".
-        See colormap for specifying a matplotlib colormap instead.
-
-    regexp : string or None (optional)
-        Regular expression to split the input text into tokens in process_text.
-        If None is specified, ``r"\w[\w']+"`` is used.
-
-    collocations : bool, default=True
-        Whether to include collocations (bigrams) of two words.
-
-        .. versionadded: 2.0
-
-    colormap : string or matplotlib colormap, default="viridis"
-        Matplotlib colormap to randomly draw colors from for each word.
-        Ignored if "color_func" is specified.
-
-        .. versionadded: 2.0
-
-    normalize_plurals : bool, default=True
-        Whether to remove trailing 's' from words. If True and a word
-        appears with and without a trailing 's', the one with trailing 's'
-        is removed and its counts are added to the version without
-        trailing 's' -- unless the word ends with 'ss'.
-
     Attributes
     ----------
-    ``words_`` : dict of string to float
+    ``words_``: list of tuples (string, float)
         Word tokens with associated frequency.
 
         .. versionchanged: 2.0
@@ -267,52 +233,35 @@ class WordCloud(object):
     """
 
     def __init__(self, font_path=None, width=400, height=200, margin=2,
-                 ranks_only=None, prefer_horizontal=.9, mask=None, scale=1,
-                 color_func=None, max_words=200, min_font_size=4,
+                 ranks_only=False, prefer_horizontal=0.9, mask=None, scale=1,
+                 color_func=random_color_func, max_words=200, min_font_size=4,
                  stopwords=None, random_state=None, background_color='black',
-                 max_font_size=None, font_step=1, mode="RGB",
-                 relative_scaling=.5, regexp=None, collocations=True,
-                 colormap=None, normalize_plurals=True):
+                 max_font_size=None, font_step=1, mode="RGB"):
+        if stopwords is None:
+            stopwords = STOPWORDS
         if font_path is None:
             font_path = FONT_PATH
-        if color_func is None and colormap is None:
-            # we need a color map
-            import matplotlib
-            version = matplotlib.__version__
-            if version[0] < "2" and version[2] < "5":
-                colormap = "hsv"
-            else:
-                colormap = "viridis"
-        self.colormap = colormap
-        self.collocations = collocations
         self.font_path = font_path
         self.width = width
         self.height = height
         self.margin = margin
+        self.ranks_only = ranks_only
         self.prefer_horizontal = prefer_horizontal
         self.mask = mask
         self.scale = scale
-        self.color_func = color_func or colormap_color_func(colormap)
+        self.color_func = color_func
         self.max_words = max_words
-        self.stopwords = stopwords if stopwords is not None else STOPWORDS
+        self.stopwords = stopwords
         self.min_font_size = min_font_size
         self.font_step = font_step
-        self.regexp = regexp
         if isinstance(random_state, int):
             random_state = Random(random_state)
         self.random_state = random_state
         self.background_color = background_color
+        if max_font_size is None:
+            max_font_size = height
         self.max_font_size = max_font_size
         self.mode = mode
-        if relative_scaling < 0 or relative_scaling > 1:
-            raise ValueError("relative_scaling needs to be "
-                             "between 0 and 1, got %f." % relative_scaling)
-        self.relative_scaling = relative_scaling
-        if ranks_only is not None:
-            warnings.warn("ranks_only is deprecated and will be removed as"
-                          " it had no effect. Look into relative_scaling.",
-                          DeprecationWarning)
-        self.normalize_plurals = normalize_plurals
 
     def fit_words(self, frequencies):
         """Create a word_cloud from words and frequencies.
@@ -390,43 +339,13 @@ class WordCloud(object):
         img_array = np.asarray(img_grey)
         font_sizes, positions, orientations, colors = [], [], [], []
 
-        last_freq = 1.
-
-        if max_font_size is None:
-            # if not provided use default font_size
-            max_font_size = self.max_font_size
-
-        if max_font_size is None:
-            # figure out a good font size by trying to draw with
-            # just the first two words
-            if len(frequencies) == 1:
-                # we only have one word. We make it big!
-                font_size = self.height
-            else:
-                self.generate_from_frequencies(dict(frequencies[:2]),
-                                               max_font_size=self.height)
-                # find font sizes
-                sizes = [x[1] for x in self.layout_]
-                font_size = int(2 * sizes[0] * sizes[1] / (sizes[0] + sizes[1]))
-        else:
-            font_size = max_font_size
-
-        # we set self.words_ here because we called generate_from_frequencies
-        # above... hurray for good design?
-        self.words_ = dict(frequencies)
+        font_size = self.max_font_size
 
         # start drawing grey image
-        for word, freq in frequencies:
-            # select the font size
-            rs = self.relative_scaling
-            if rs != 0:
-                font_size = int(round((rs * (freq / float(last_freq))
-                                       + (1 - rs)) * font_size))
-            if random_state.random() < self.prefer_horizontal:
-                orientation = None
-            else:
-                orientation = Image.ROTATE_90
-            tried_other_orientation = False
+        for word, count in frequencies:
+            # alternative way to set the font size
+            if not self.ranks_only:
+                font_size = min(font_size, int(100 * np.log(count + 100)))
             while True:
                 # try to find a position
                 font = ImageFont.truetype(self.font_path, font_size)
@@ -475,10 +394,8 @@ class WordCloud(object):
             # recompute bottom right
             # the order of the cumsum's is important for speed ?!
             occupancy.update(img_array, x, y)
-            last_freq = freq
 
-        self.layout_ = list(zip(frequencies, font_sizes, positions,
-                                orientations, colors))
+        self.layout_ = list(zip(frequencies, font_sizes, positions, orientations, colors))
         return self
 
     def process_text(self, text):
