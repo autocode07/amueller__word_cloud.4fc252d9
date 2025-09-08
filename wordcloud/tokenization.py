@@ -101,6 +101,9 @@ def process_tokens(words, normalize_plurals=True):
     # counting frequency of each capitalization
     d = defaultdict(dict)
     for word in words:
+        if word.isdigit():
+            continue
+
         word_lower = word.lower()
         # get dict of cases for word_lower
         case_dict = d[word_lower]
@@ -108,7 +111,6 @@ def process_tokens(words, normalize_plurals=True):
         case_dict[word] = case_dict.get(word, 0) + 1
     if normalize_plurals:
         # merge plurals into the singular count (simple cases only)
-        merged_plurals = {}
         for key in list(d.keys()):
             if key.endswith('s') and not key.endswith("ss"):
                 key_singular = key[:-1]
@@ -119,7 +121,6 @@ def process_tokens(words, normalize_plurals=True):
                         singular = word[:-1]
                         dict_singular[singular] = (
                             dict_singular.get(singular, 0) + count)
-                    merged_plurals[key] = key_singular
                     del d[key]
     fused_cases = {}
     standard_cases = {}
@@ -129,8 +130,4 @@ def process_tokens(words, normalize_plurals=True):
         first = max(case_dict.items(), key=item1)[0]
         fused_cases[first] = sum(case_dict.values())
         standard_cases[word_lower] = first
-    if normalize_plurals:
-        # add plurals to fused cases:
-        for plural, singular in merged_plurals.items():
-            standard_cases[plural] = standard_cases[singular.lower()]
     return fused_cases, standard_cases

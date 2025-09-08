@@ -22,8 +22,8 @@ import matplotlib.pyplot as plt
 plt.imshow(wordcloud, interpolation='bilinear')
 plt.axis("off")
 
-# lower max_font_size
-wordcloud = WordCloud(max_font_size=40).generate(text)
+# take relative word frequencies into account, lower max_font_size
+wordcloud = WordCloud(max_font_size=40, relative_scaling=.5).generate(text)
 plt.figure()
 plt.imshow(wordcloud)
 plt.axis("off")
