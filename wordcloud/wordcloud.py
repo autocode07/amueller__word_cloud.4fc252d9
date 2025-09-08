@@ -491,11 +491,8 @@ class WordCloud(object):
 
         Returns
         -------
-        words : dict (string, int)
+        words : list of tuples (string, float)
             Word tokens with associated frequency.
-
-        ..versionchanged:: 1.2.2
-            Changed return type from list of tuples to dict.
 
         Notes
         -----
@@ -523,16 +520,12 @@ class WordCloud(object):
         else:
             word_counts, _ = process_tokens(words, self.normalize_plurals)
 
-        return word_counts
+        return word_counts.items()
 
     def generate_from_text(self, text):
         """Generate wordcloud from text.
 
         Calls process_text and generate_from_frequencies.
-
-        ..versionchanged:: 1.2.2
-            Argument of generate_from_frequencies() is not return of
-            process_text() any more.
 
         Returns
         -------
