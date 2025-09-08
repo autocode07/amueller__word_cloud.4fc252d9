@@ -6,7 +6,7 @@ Using a mask you can generate wordclouds in arbitrary shapes.
 """
 
 from os import path
-from PIL import Image
+import Image
 import numpy as np
 import matplotlib.pyplot as plt
 

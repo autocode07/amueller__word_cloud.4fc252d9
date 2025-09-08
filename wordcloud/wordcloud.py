@@ -347,17 +347,17 @@ class WordCloud(object):
 
         """
         # make sure frequencies are sorted and normalized
-        frequencies = sorted(frequencies.items(), key=item1, reverse=True)
+        frequencies = sorted(frequencies, key=lambda x: x[1], reverse=True)
         if len(frequencies) <= 0:
             raise ValueError("We need at least 1 word to plot a word cloud, "
                              "got %d." % len(frequencies))
         frequencies = frequencies[:self.max_words]
 
         # largest entry will be 1
-        max_frequency = float(frequencies[0][1])
+        max_frequency = float(np.max([freq for word, freq in frequencies]))
 
-        frequencies = [(word, freq / max_frequency)
-                       for word, freq in frequencies]
+        for i, (word, freq) in enumerate(frequencies):
+            frequencies[i] = word, freq / max_frequency
 
         if self.random_state is not None:
             random_state = self.random_state
@@ -433,8 +433,9 @@ class WordCloud(object):
                 # transpose font optionally
                 transposed_font = ImageFont.TransposedFont(
                     font, orientation=orientation)
+                draw.setfont(transposed_font)
                 # get size of resulting text
-                box_size = draw.textsize(word, font=transposed_font)
+                box_size = draw.textsize(word)
                 # find possible places using integral image:
                 result = occupancy.sample_position(box_size[1] + self.margin,
                                                    box_size[0] + self.margin,
@@ -458,7 +459,7 @@ class WordCloud(object):
 
             x, y = np.array(result) + self.margin // 2
             # actually draw the text
-            draw.text((y, x), word, fill="white", font=transposed_font)
+            draw.text((y, x), word, fill="white")
             positions.append((x, y))
             orientations.append(orientation)
             font_sizes.append(font_size)
@@ -578,9 +579,10 @@ class WordCloud(object):
                                       int(font_size * self.scale))
             transposed_font = ImageFont.TransposedFont(
                 font, orientation=orientation)
+            draw.setfont(transposed_font)
             pos = (int(position[1] * self.scale),
                    int(position[0] * self.scale))
-            draw.text(pos, word, fill=color, font=transposed_font)
+            draw.text(pos, word, fill=color)
         return img
 
     def recolor(self, random_state=None, color_func=None, colormap=None):

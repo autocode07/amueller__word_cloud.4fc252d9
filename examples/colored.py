@@ -12,7 +12,7 @@ If you want white as a legal color, you can just pass a different image to
 """
 
 from os import path
-from PIL import Image
+import Image
 import numpy as np
 import matplotlib.pyplot as plt
 
