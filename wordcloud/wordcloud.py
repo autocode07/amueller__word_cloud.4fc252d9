@@ -147,7 +147,7 @@ def get_single_color_func(color):
     return single_color_func
 
 
-class WordCloud(object):
+class WordCloud():
     """Word cloud object for generating and drawing.
 
     Parameters
