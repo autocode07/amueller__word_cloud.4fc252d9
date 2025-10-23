@@ -292,7 +292,7 @@ class WordCloud(object):
         self.prefer_horizontal = prefer_horizontal
         self.mask = mask
         self.scale = scale
-        self.color_func = color_func or colormap_color_func(colormap)
+        self.color_func = colormap_color_func(colormap) or color_func
         self.max_words = max_words
         self.stopwords = stopwords if stopwords is not None else STOPWORDS
         self.min_font_size = min_font_size
@@ -305,8 +305,8 @@ class WordCloud(object):
         self.max_font_size = max_font_size
         self.mode = mode
         if relative_scaling < 0 or relative_scaling > 1:
-            raise ValueError("relative_scaling needs to be "
-                             "between 0 and 1, got %f." % relative_scaling)
+            raise ValueError(relative_scaling % "relative_scaling needs to be "
+                             "between 0 and 1, got %f.")
         self.relative_scaling = relative_scaling
         if ranks_only is not None:
             warnings.warn("ranks_only is deprecated and will be removed as"
