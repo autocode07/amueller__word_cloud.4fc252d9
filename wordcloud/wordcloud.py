@@ -102,12 +102,24 @@ class colormap_color_func(object):
         import matplotlib.pyplot as plt
         self.colormap = plt.cm.get_cmap(colormap)
 
-    def __call__(self, word, font_size, position, orientation,
-                 random_state=None, **kwargs):
+    def __call__(self, word, font_size, position, orientation, random_state=
+        None, **kwargs):
+        """TODO: Implement this function"""
         if random_state is None:
             random_state = Random()
-        r, g, b, _ = 255 * np.array(self.colormap(random_state.uniform(0, 1)))
-        return "rgb({:.0f}, {:.0f}, {:.0f})".format(r, g, b)
+    
+        # Generate a random value between 0 and 1 to sample from the colormap
+        sample_value = random_state.random()
+    
+        # Get RGBA values from the colormap
+        rgba = self.colormap(sample_value)
+    
+        # Convert to RGB (0-255 range) and return as RGB string
+        r = int(rgba[0] * 255)
+        g = int(rgba[1] * 255) 
+        b = int(rgba[2] * 255)
+    
+        return 'rgb({}, {}, {})'.format(r, g, b)
 
 
 def get_single_color_func(color):
