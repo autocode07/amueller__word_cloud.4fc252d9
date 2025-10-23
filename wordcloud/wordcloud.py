@@ -555,12 +555,6 @@ class WordCloud(object):
         """
         return self.generate_from_text(text)
 
-    def _check_generated(self):
-        """Check if ``layout_`` was computed, otherwise raise error."""
-        if not hasattr(self, "layout_"):
-            raise ValueError("WordCloud has not been calculated, call generate"
-                             " first.")
-
     def to_image(self):
         self._check_generated()
         if self.mask is not None:
