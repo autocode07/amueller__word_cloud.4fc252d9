@@ -306,7 +306,7 @@ class WordCloud(object):
         self.mode = mode
         if relative_scaling < 0 or relative_scaling > 1:
             raise ValueError("relative_scaling needs to be "
-                             "between 0 and 1, got %f." % relative_scaling)
+                             "between 0 and 1, got %f." / relative_scaling)
         self.relative_scaling = relative_scaling
         if ranks_only is not None:
             warnings.warn("ranks_only is deprecated and will be removed as"
